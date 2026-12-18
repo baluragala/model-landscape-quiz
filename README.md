@@ -2,7 +2,7 @@
 
 A self-contained, 2-hour interactive teaching deck (single `index.html`, no build step).
 
-Open `index.html` in a browser and present full screen.
+**Live:** https://baluragala.github.io/model-landscape-quiz/ — or open `index.html` locally. Present full screen.
 
 ## Flow (120 min)
 | Section | Minutes |
