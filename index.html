@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model landscape for agentic AI</title>
+<meta name="claude:search" content="An interactive two-hour class deck on the model landscape for agentic AI: foundation models, open-weight versus proprietary models, model families and sizes, quantisation and model selection. Learners play in teams through quizzes, true-or-bluff rounds, spot-the-bug challenges, a memory calculator and a model picker. It looks like a bright cobalt game-show stage with white slide cards and a team scoreboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--c:#1f3bd6;--cd:#132a9e;--ink:#10143a;--card:#fff;--pink:#ff4f8b;--sun:#ffd23f;--sky:#d3dbff;--mute:#4f5785;--line:#10143a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--c);color:#fff;font:17px/1.5 Rubik,system-ui,sans-serif;display:grid;grid-template-rows:auto 1fr auto;overflow:hidden}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px max(16px,2vw)}
+header .brand{font-weight:800;font-size:17px;white-space:nowrap}
+.prog{flex:1 1 260px;display:flex;gap:4px;height:10px}
+.prog span{border-radius:6px;background:rgba(255,255,255,.25)}
+.prog span.past{background:#fff}.prog span.now{background:var(--sun)}
+.teams{display:flex;flex-wrap:wrap;gap:6px}
+.pill{border:0;border-radius:999px;padding:6px 12px;background:#fff;color:var(--ink);font-weight:700;font-size:14px;min-height:36px}
+.pill b{background:var(--ink);color:#fff;border-radius:999px;padding:1px 8px;margin-left:6px}
+.ghost{border:2px solid rgba(255,255,255,.7);background:transparent;color:#fff;border-radius:999px;padding:6px 14px;font-weight:700;min-height:40px;font-size:15px}
+.deck{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:4px max(16px,2.5vw) 16px}
+.card{background:var(--card);color:var(--ink);border-radius:26px;max-width:1180px;margin:0 auto;padding:clamp(20px,3.4vw,46px);min-height:100%;display:flex;flex-direction:column;gap:18px}
+.card.sec{background:var(--sun)}
+.card.disc{background:var(--pink)}
+h1,h2,h3{line-height:1.05;margin:0;font-weight:800}
+h1{font-size:clamp(32px,4.6vw,52px)}
+h2{font-size:clamp(26px,3.3vw,40px)}
+h3{font-size:20px;line-height:1.2}
+p{margin:0}
+.kick{font-weight:700;color:var(--mute);font-size:15px}
+.lede{font-size:clamp(18px,2vw,22px);max-width:62ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-block;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700;background:var(--sky);color:var(--ink)}
+.chip.p{background:var(--pink)}.chip.s{background:var(--sun)}.chip.d{background:var(--ink);color:#fff}
+.btn{border:3px solid var(--ink);background:var(--ink);color:#fff;border-radius:999px;padding:10px 22px;font-weight:700;min-height:48px}
+.btn.alt{background:#fff;color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.box{border:3px solid var(--ink);border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+.box.fill{background:var(--sky);border-color:var(--sky)}
+.box.ink{background:var(--ink);color:#fff}
+.box small,.note{font-size:14px;color:var(--mute)}
+.box.ink small{color:#c9cfff}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+.hero svg{width:100%;height:auto;max-height:52vh}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.secwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center;flex:1}
+@media(max-width:820px){.secwrap{grid-template-columns:minmax(0,1fr)}}
+.hook{background:var(--c);color:#fff;border-radius:22px;padding:clamp(20px,3vw,36px);font-size:clamp(22px,2.6vw,32px);font-weight:700;line-height:1.2}
+.hook small{display:block;font-size:15px;font-weight:500;margin-bottom:10px;color:var(--sun)}
+/* quiz */
+.opts{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
+.opt{display:flex;gap:14px;align-items:center;text-align:left;border:3px solid var(--ink);background:#fff;color:var(--ink);border-radius:18px;padding:14px 16px;font-size:18px;min-height:64px}
+.opt i{font-style:normal;flex:none;width:38px;height:38px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:800}
+.opt:hover{background:#f1f3ff}
+.opt.sel{background:var(--sky)}
+.opt.ok{background:var(--sun)}
+.opt.bad{background:var(--pink)}
+.opt.dim{opacity:.4}
+.why{border-radius:20px;background:var(--ink);color:#fff;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.why b{color:var(--sun);font-size:20px}
+.award{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:15px}
+.award button{border:0;border-radius:999px;background:#fff;color:var(--ink);font-weight:700;padding:8px 14px;min-height:40px}
+.award button:hover{background:var(--sun)}
+/* poll */
+.vote{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;border:3px solid var(--ink);border-radius:18px;padding:12px 14px}
+.vote .bar{grid-column:1/-1;height:12px;border-radius:6px;background:#eef0fb;overflow:hidden}
+.vote .bar span{display:block;height:100%;background:var(--c)}
+.vote .ctl{display:flex;gap:6px;align-items:center;font-weight:800}
+.vote .ctl button{width:40px;height:40px;border-radius:50%;border:2px solid var(--ink);background:#fff;font-weight:800}
+/* loop */
+.nodes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.node{border:3px solid var(--ink);border-radius:18px;padding:14px 10px;text-align:center;font-weight:800;background:#fff;transition:background .2s}
+.node small{display:block;font-weight:500;font-size:13px;color:var(--mute)}
+.node.on{background:var(--sun);transform:translateY(-3px)}
+pre{margin:0;background:#0b0f2e;color:#e6e9ff;border-radius:14px;padding:14px 16px;font:15px/1.5 ui-monospace,Menlo,monospace;overflow-x:auto}
+.stepbox{border-radius:20px;background:var(--sky);padding:18px 20px;display:flex;flex-direction:column;gap:10px;min-height:150px}
+.dots{display:flex;gap:6px}.dots span{width:12px;height:12px;border-radius:50%;background:#cfd5f5}.dots span.on{background:var(--c)}
+/* sliders */
+label.sl{display:grid;gap:4px;font-weight:700}
+input[type=range]{width:100%;accent-color:var(--c);height:32px}
+select{font:inherit;font-size:16px;border:3px solid var(--ink);border-radius:14px;padding:10px 12px;background:#fff;color:var(--ink);min-height:48px}
+.big{font-size:clamp(44px,7vw,84px);font-weight:800;line-height:1}
+.meter{height:22px;border-radius:11px;background:#eef0fb;overflow:hidden}
+.meter span{display:block;height:100%;background:var(--c);border-radius:11px;transition:width .2s}
+.meter span.warn{background:var(--pink)}
+.mrow{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) minmax(0,9em);gap:10px;align-items:center;font-size:15px}
+@media(max-width:600px){.mrow{grid-template-columns:minmax(0,1fr)}}
+/* classify */
+.cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr))}
+.ccard{border:3px solid var(--ink);border-radius:18px;background:#fff;color:var(--ink);padding:14px;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:110px}
+.ccard b{font-size:19px}.ccard small{color:var(--mute);font-size:13px}
+.ccard em{font-style:normal;font-weight:800;font-size:14px;border-radius:999px;padding:2px 10px;align-self:flex-start;background:#eef0fb}
+.ccard.open em{background:var(--sky)}.ccard.closed em{background:var(--ink);color:#fff}.ccard.both em{background:var(--sun)}
+.ccard.right{box-shadow:0 0 0 4px var(--sun)}.ccard.wrong{box-shadow:0 0 0 4px var(--pink)}
+/* decoder */
+.fname{display:flex;flex-wrap:wrap;gap:4px;font:800 clamp(20px,3vw,34px)/1.2 ui-monospace,Menlo,monospace}
+.fname button{border:3px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);padding:8px 10px;font:inherit}
+.fname button.seen{background:var(--sky)}.fname button.on{background:var(--sun)}
+/* versus */
+.vs{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) minmax(0,1fr);gap:0;border:3px solid var(--ink);border-radius:20px;overflow:hidden;font-size:16px}
+.vs div{padding:10px 14px;border-top:2px solid #e3e6f7}
+.vs .hd{font-weight:800;border-top:0;font-size:18px}
+.vs .l{background:var(--sky)}.vs .r{background:#fff}
+.vs .k{font-weight:700;background:#f6f7fd}
+@media(max-width:640px){.vs{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.vs .k{grid-column:1/-1;background:var(--ink);color:#fff}.vs .hd.k{display:none}}
+.steps{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));counter-reset:s}
+.step{border-radius:18px;padding:14px 16px;background:var(--sky);display:flex;flex-direction:column;gap:6px}
+.step:nth-child(2){background:#b9c6ff}.step:nth-child(3){background:#93a7ff}.step:nth-child(4){background:var(--c);color:#fff}.step:nth-child(4) small{color:#e3e8ff}
+.step small{font-size:14px;color:var(--mute)}
+.anat{display:grid;gap:14px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.anat .brain{grid-row:span 3;background:var(--c);color:#fff;border-color:var(--c);justify-content:center}
+.anat .brain b{font-size:30px}
+@media(max-width:640px){.anat{grid-template-columns:minmax(0,1fr)}.anat .brain{grid-row:auto}}
+.lt{display:grid;gap:8px}
+.lt .it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;border:3px solid var(--ink);border-radius:16px;padding:10px 14px}
+.lt .it p.ans{grid-column:1/-1;font-size:15px}
+.lt .it.t{background:var(--sun)}.lt .it.f{background:var(--pink)}
+.lb{display:grid;gap:10px}
+.lb .r{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 4em;gap:12px;align-items:center;font-weight:700}
+.lb .r .meter{height:30px;border-radius:10px}.lb .r .meter span{border-radius:10px}
+.lb .r:first-child .meter span{background:var(--pink)}
+ol.big3{margin:0;padding-left:1.2em;display:grid;gap:10px;font-size:19px}
+footer{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px max(16px,2vw)}
+footer .mid{flex:1;font-size:15px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav{width:48px;height:48px;border-radius:50%;border:0;background:#fff;color:var(--ink);font-size:22px;font-weight:800}
+.timer{display:flex;align-items:center;gap:6px;background:var(--cd);border-radius:999px;padding:4px 6px 4px 14px}
+.timer b{font-variant-numeric:tabular-nums;font-size:20px;min-width:3.2em}
+.timer.up{background:var(--pink);color:var(--ink)}
+.timer button{border:0;border-radius:999px;background:#fff;color:var(--ink);font-weight:700;padding:6px 12px;min-height:40px}
+.notes{position:fixed;left:max(16px,2vw);right:max(16px,2vw);bottom:76px;max-width:900px;margin:auto;background:var(--ink);color:#fff;border:2px solid var(--sun);border-radius:18px;padding:16px 18px;font-size:16px;z-index:5;max-height:40vh;overflow:auto}
+.notes b{color:var(--sun)}
+.drawer{position:fixed;top:64px;right:max(16px,2vw);width:min(360px,calc(100% - 32px));background:#fff;color:var(--ink);border-radius:20px;padding:18px;z-index:6;box-shadow:0 12px 40px rgba(0,0,0,.3);display:grid;gap:10px}
+.drawer .tr{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px;align-items:center}
+.drawer input{font:inherit;font-size:16px;border:2px solid var(--ink);border-radius:10px;padding:8px 10px;width:100%}
+.drawer .tr button{width:40px;height:40px;border-radius:50%;border:2px solid var(--ink);background:#fff;font-weight:800}
+.toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:var(--sun);color:var(--ink);font-weight:800;border-radius:999px;padding:10px 20px;z-index:7}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Model landscape for agentic AI</div>
+  <div class="prog" id="prog" aria-label="Section progress"></div>
+  <div class="teams" id="teams"></div>
+  <button class="ghost" id="bScore">Teams</button>
+  <button class="ghost" id="bNotes">Notes</button>
+  <button class="ghost" id="bFs">Full screen</button>
+</header>
+<main class="deck" id="deck" tabindex="-1"></main>
+<footer>
+  <button class="nav" id="bPrev" aria-label="Previous slide">‹</button>
+  <span id="count">1 / 1</span>
+  <span class="mid" id="where"></span>
+  <div class="timer" id="timer"><b id="tLeft">0:30</b><button id="tGo">Start</button><button id="tReset" aria-label="Reset timer">Reset</button></div>
+  <button class="nav" id="bNext" aria-label="Next slide">›</button>
+</footer>
+<div class="notes" id="notes" hidden></div>
+<div class="drawer" id="drawer" hidden></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+const SEC=[
+ {n:'Warm-up',m:5},
+ {n:'Foundation models in agentic AI',m:18,g:'Explain the role of foundation models in agentic AI systems.'},
+ {n:'Open-weight vs proprietary',m:20,g:'Tell open-weight models apart from proprietary, API-accessed models, and know when each wins.'},
+ {n:'Families, sizes & capabilities',m:25,g:'Describe model families, variants and sizes, and the capabilities agents depend on.'},
+ {n:'Quantisation & efficient deployment',m:22,g:'Explain quantisation and its memory, speed and quality trade-offs.'},
+ {n:'Model selection for agents',m:22,g:'Weigh capability, cost, latency, context, deployment, governance and hardware to pick a model.'},
+ {n:'Conclusion & Q&A',m:8,g:'Lock in the big ideas and clear doubts.'}
+];
+
+const HERO=`<svg viewBox="0 0 520 430" role="img" aria-label="A robot agent with an empty brain socket choosing between three brain chips labelled open-weight, API and 4-bit">
+<ellipse cx="200" cy="398" rx="150" ry="18" fill="#d7ddf7"/>
+<rect x="110" y="230" width="180" height="150" rx="34" fill="#1f3bd6"/>
+<path d="M110 300 v46 a34 34 0 0 0 34 34 h112 a34 34 0 0 0 34-34 v-46 z" fill="#132a9e"/>
+<rect x="118" y="238" width="164" height="10" rx="5" fill="#5f78ff"/>
+<rect x="150" y="270" width="100" height="56" rx="14" fill="#fff"/>
+<circle cx="176" cy="298" r="9" fill="#ff4f8b"/><circle cx="200" cy="298" r="9" fill="#ffd23f"/><circle cx="224" cy="298" r="9" fill="#d3dbff"/>
+<rect x="70" y="250" width="34" height="100" rx="17" fill="#132a9e"/><rect x="296" y="250" width="34" height="100" rx="17" fill="#1f3bd6"/>
+<rect x="190" y="206" width="20" height="30" fill="#132a9e"/>
+<rect x="90" y="70" width="220" height="146" rx="40" fill="#1f3bd6"/>
+<path d="M90 150 v26 a40 40 0 0 0 40 40 h140 a40 40 0 0 0 40-40 v-26 z" fill="#132a9e"/>
+<rect x="100" y="78" width="200" height="10" rx="5" fill="#5f78ff"/>
+<rect x="128" y="96" width="144" height="54" rx="14" fill="none" stroke="#ffd23f" stroke-width="4" stroke-dasharray="10 8"/>
+<text x="200" y="130" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="800" font-size="20" fill="#ffd23f">brain?</text>
+<circle cx="160" cy="180" r="14" fill="#fff"/><circle cx="240" cy="180" r="14" fill="#fff"/>
+<circle cx="165" cy="176" r="6" fill="#10143a"/><circle cx="245" cy="176" r="6" fill="#10143a"/>
+<line x1="200" y1="70" x2="200" y2="36" stroke="#10143a" stroke-width="6"/><circle cx="200" cy="30" r="12" fill="#ff4f8b"/>
+<g font-family="Rubik,sans-serif" font-weight="800" font-size="17" text-anchor="middle">
+<g transform="translate(410 70) rotate(-6)"><rect x="-70" y="-30" width="140" height="60" rx="12" fill="#d3dbff" stroke="#10143a" stroke-width="4"/><text y="6" fill="#10143a">Open-weight</text><path d="M-50 30v12M-25 30v12M0 30v12M25 30v12M50 30v12" stroke="#10143a" stroke-width="4"/></g>
+<g transform="translate(430 200) rotate(5)"><rect x="-60" y="-30" width="120" height="60" rx="12" fill="#ffd23f" stroke="#10143a" stroke-width="4"/><text y="6" fill="#10143a">API</text><path d="M-40 30v12M-15 30v12M15 30v12M40 30v12" stroke="#10143a" stroke-width="4"/></g>
+<g transform="translate(405 330) rotate(-4)"><rect x="-55" y="-30" width="110" height="60" rx="12" fill="#ff4f8b" stroke="#10143a" stroke-width="4"/><text y="6" fill="#10143a">4-bit</text><path d="M-35 30v12M-12 30v12M12 30v12M35 30v12" stroke="#10143a" stroke-width="4"/></g>
+</g>
+<path d="M318 120 q30 -40 18 -40" fill="none" stroke="#10143a" stroke-width="3" stroke-dasharray="6 6"/>
+</svg>`;
+
+const D=[
+/* ---------- warm-up ---------- */
+{t:'title',sec:0,n:'Welcome (2 min). Split the room into four teams now and let them rename themselves via the Teams button. Explain: points for quizzes, double points for spot-the-bug debugging, bonus points for great arguments. Arrow keys move slides, N toggles these notes.'},
+{t:'poll',id:'p0',sec:0,h:'Hot take: you are building a travel-booking agent. Which brain do you hire?',o:['The biggest, smartest model money can buy','A small, fast, cheap model','An open model on our own servers','It depends'],after:'Hold that thought. In two hours you will defend “it depends” with seven concrete questions, and maybe change your vote.',n:'Show of hands for each option; tap + to count votes. Do not reveal a right answer: there is none yet. Come back to this vote at the end.'},
+{t:'teach',sec:0,h:'Today’s route: six stops, two hours',v:()=>`<div class="steps">${SEC.slice(1).map((s,i)=>`<div class="step"><small>Stop ${i+1} · ${s.m} min</small><b>${s.n}</b></div>`).join('')}</div><p class="lede">Every stop has the same rhythm: a short idea, a live demo, then your team plays for points.</p>`,n:'Point out prerequisites: LLM basics, tokens, context windows, tool calling, basic Python. Encourage them to treat every “spot the bug” as debugging practice.'},
+
+/* ---------- section 1 ---------- */
+{t:'sec',sec:1,hook:'If tools are the hands and memory is the notebook… what is the model?'},
+{t:'teach',sec:1,h:'The model is the decision-maker, not the doer',v:()=>`<div class="anat">
+<div class="box brain"><b>Model</b><span>The brain. Reads the context, reasons, plans, picks the next tool, writes its arguments, and decides when the job is done.</span></div>
+<div class="box"><h3>Tools</h3><span>The hands: APIs, web search, code execution, databases.</span></div>
+<div class="box"><h3>Memory</h3><span>The notebook: chat history, a vector store, a scratchpad.</span></div>
+<div class="box"><h3>Runtime / orchestrator</h3><span>The nervous system: runs the loop, executes tool calls, enforces limits and guardrails.</span></div></div>
+<p class="lede">Swap the model and the very same agent gets smarter, faster, cheaper… or breaks. That is why model choice matters.</p>`,n:'Ask: “Which of these four could you replace with a better one and change the agent the most?” Lead them to the model. Foundation model = a large pretrained model adapted to many tasks; in agents it acts as the policy that chooses the next action.'},
+{t:'w',w:'loop',sec:1,h:'Watch one turn of the agent loop',n:'Click through slowly. At step 3 stress: the tool call is just text the model generated. At step 4: YOUR code runs the API. Ask the room before each click: “Who acts next?”'},
+{t:'q',id:'q1',sec:1,k:'True or bluff',q:'“With tool calling, the LLM itself connects to the weather API and fetches the data.”',o:['True','Bluff'],a:1,w:'Bluff. The model only writes a structured request: tool name plus JSON arguments. Your runtime parses it, validates it, calls the API and feeds the result back as an observation.',n:'Common misconception; worth 10 points.'},
+{t:'w',w:'compound',sec:1,h:'Why agents need stronger brains than chatbots',n:'Default: 95% per step, 10 steps → about 60% end-to-end success. Ask: “Would you ship an agent that fails 4 in 10 tasks?” Then push the slider to 99%. Lesson: small per-step gains matter hugely in agents; also why fewer steps and good tool design help.'},
+{t:'q',id:'q2',sec:1,k:'Spot the bug',pts:20,q:'Your research agent called the search tool 40 times in a row and never answered. What is the most likely cause?',o:['The GPU is too slow','Tool results are not fed back into the context, and there is no step limit','The temperature is set too low','The model is too large'],a:1,w:'If the observation never reaches the model, it keeps asking for the same thing. Always append tool results to the conversation, and set a max-iterations stop condition.',n:'Debugging bonus: 20 points. Ask the team that gets it to say how they would fix it.'},
+{t:'q',id:'q3',sec:1,k:'Odd one out',q:'Which of these jobs is NOT the model’s responsibility?',o:['Deciding which tool to call','Writing the tool’s arguments','Executing the SQL query against the database','Deciding when the task is finished'],a:2,w:'Execution belongs to the runtime. The model decides and writes; your code acts. This split is also your safety boundary: you can validate, sandbox or block any call.'},
+{t:'disc',sec:1,mins:3,h:'Think, pair, share',p:'Name one agent you use or could build at work. Which steps need real “brains”, and which are plain code?',s:['1 min alone: jot it down','1 min with a neighbour','1 min: two pairs share with the room'],n:'Award 10 bonus points to the clearest split between “brain” steps and “plain code” steps.'},
+
+/* ---------- section 2 ---------- */
+{t:'sec',sec:2,hook:'Same company, two doors: why does Google ship both Gemma and Gemini?'},
+{t:'teach',sec:2,h:'Open-weight: you get the weights. Proprietary: you get an API.',v:()=>{const R=[['Access','Download the weights (for example from Hugging Face)','Call an API endpoint'],['Runs on','Your laptop, servers or private cloud','The provider’s infrastructure or its cloud partners'],['Data control','Never has to leave your environment','Sent to the provider, governed by contract and retention settings'],['Customise','Full fine-tuning, quantisation, merging','Prompting; some providers offer managed fine-tuning'],['Cost model','Pay for GPUs and people; cheap at high, steady volume','Pay per token; no setup; scales instantly'],['Operations','You own uptime, scaling and upgrades','The provider does; you live with their changes and rate limits'],['Capability','Strong and catching up fast','Usually the frontier on the hardest reasoning and agentic tasks']];return `<div class="vs"><div class="hd k"></div><div class="hd l">Open-weight</div><div class="hd r">Proprietary / API</div>${R.map(r=>`<div class="k">${r[0]}</div><div class="l">${r[1]}</div><div class="r">${r[2]}</div>`).join('')}</div>`},n:'Run it as “which side wins?” for each row: ask the room to shout “open” or “API” before you reveal your view. The capability row moves every few months; say so.'},
+{t:'teach',sec:2,h:'Open-weight is not the same as open-source',v:()=>`<div class="steps">
+<div class="step"><small>Closed</small><b>API only</b><span>Claude, GPT, Gemini</span></div>
+<div class="step"><small>Open weights, with conditions</small><b>Custom licence</b><span>Llama (community licence with usage conditions)</span></div>
+<div class="step"><small>Open weights, permissive</small><b>Apache 2.0 / MIT</b><span>gpt-oss, many Qwen and Mistral models, DeepSeek-R1</span></div>
+<div class="step"><small>Fully open</small><b>Weights + data + code</b><span>For example AI2’s OLMo</span></div></div>
+<p class="lede">Before you ship, read the licence: commercial use, user-count limits, attribution, acceptable-use rules.</p>`,n:'Key line: “Open-weight tells you that you can run it; the licence tells you whether you may.” Licences change between versions, so check the exact model card.'},
+{t:'w',w:'classify',sec:2,h:'Open door or closed door? Sort the families',n:'Teams call out answers; you click each card to cycle Open → API only → Both. Then press Check. 10 points per team for the team with most correct if you run it as a race. Trick cards: Gemma vs Gemini, gpt-oss vs GPT, and Mistral (both).'},
+{t:'q',id:'q4',sec:2,k:'True or bluff',q:'“A company that releases open-weight models never also sells proprietary API models.”',o:['True','Bluff'],a:1,w:'Bluff. Google ships Gemma (open) and Gemini (API). OpenAI ships gpt-oss (open) and its GPT models (API). Mistral offers both too. Open models build ecosystems; API models fund the frontier.'},
+{t:'q',id:'q5',sec:2,k:'Pick your fighter',q:'A bank must keep customer data inside its own data centre, with no third-party processing. Best fit?',o:['A proprietary API on default settings','An open-weight model self-hosted on-prem','Any free consumer chatbot','It doesn’t matter for an internal tool'],a:1,w:'Data governance decides this one: self-hosting keeps every token in-house. Worth knowing: API providers also sell enterprise options (private cloud deployments, zero data retention), so check the exact contract terms with your compliance team.'},
+{t:'q',id:'q6',sec:2,k:'Quick pick',q:'What is the biggest hidden cost of self-hosting an open-weight model?',o:['A per-token licence fee','GPUs, scaling, monitoring and upgrades: you own the pager','Nothing, it is free','Slower internet'],a:1,w:'The weights are free; running them is not. You pay for hardware (or cloud GPUs) and the engineering time to keep inference fast, reliable and up to date. Self-hosting wins at high, steady volume or when control is required.'},
+{t:'disc',sec:2,mins:4,h:'Debate: open or API?',p:'An ed-tech startup is launching an AI tutor agent for 50,000 students. Teams 1 & 2 argue for open-weight; teams 3 & 4 argue for a proprietary API.',s:['2 min: prepare three arguments','30 s per team to pitch','Room votes for the strongest case'],n:'Award 15 points to the most convincing team. Steer them to name cost at scale, data privacy for minors, quality, time to market and ops burden.'},
+
+/* ---------- section 3 ---------- */
+{t:'sec',sec:3,hook:'Why would anyone choose the “small” model on purpose?'},
+{t:'teach',sec:3,h:'A family is one recipe served in many sizes',v:()=>`<div class="steps">
+<div class="step"><small>Family</small><b>Who made it, which recipe</b><span>Llama, Qwen, Gemma, Mistral, Claude, Gemini, GPT</span></div>
+<div class="step"><small>Generation</small><b>Version of the recipe</b><span>Llama 3 → 3.1, Qwen2 → Qwen2.5</span></div>
+<div class="step"><small>Size or tier</small><b>How big the brain is</b><span>Llama 3.1: 8B, 70B, 405B. Claude: Haiku, Sonnet, Opus. Gemini: Flash, Pro</span></div>
+<div class="step"><small>Variant</small><b>What it was tuned for</b><span>Base, Instruct/Chat, Coder, Vision, Reasoning</span></div></div>
+<p class="lede">Open families usually publish parameter counts. API families name tiers instead: small and fast, balanced, largest and smartest.</p>`,n:'Ask someone to name a model they used this week and place it on the four steps.'},
+{t:'w',w:'decode',sec:3,h:'Decode a real model file name',n:'Read the name out loud. Ask teams to guess each piece before clicking it. Quick points for each piece guessed right.'},
+{t:'teach',sec:3,h:'Size trades smarts for speed and cost',v:()=>{const C=[['Small','1–8B parameters','Runs on a laptop or one small GPU. Great for routing, classification, extraction, simple tool calls.',[35,95,95]],['Medium','13–40B parameters','One good GPU. A solid all-rounder for many agent steps.',[65,65,60]],['Large / frontier','70B+ or top API tier','Multiple GPUs or an API. Best at planning, long reasoning, hard coding.',[95,35,25]]];const L=['Quality on hard tasks','Speed','Low cost'];return `<div class="grid">${C.map(c=>`<div class="box"><h3>${c[0]}</h3><small>${c[1]}</small><span>${c[2]}</span>${c[3].map((v,i)=>`<small>${L[i]}</small><div class="meter"><span style="width:${v}%"></span></div>`).join('')}</div>`).join('')}</div><p class="note">Meters are illustrative, not measured.</p>`},n:'Rule of thumb for agents: start with the smallest model that passes your evals, and only move up when it fails.'},
+{t:'teach',sec:3,h:'Six capabilities an agent leans on',v:()=>{const C=[['Reasoning','Plans multi-step work. “Thinking” modes trade latency and tokens for accuracy.','Breaks: wrong plan, skipped steps'],['Tool calling','Emits the right tool name with JSON arguments that match a schema.','Breaks: wrong tool, invented arguments'],['Structured output','Returns JSON that exactly matches your schema, so code can parse it.','Breaks: parse errors, crashed pipelines'],['Context window','How much it sees at once: instructions, history, documents, tool results.','Breaks: forgotten instructions, truncated docs'],['Coding','Writes, reads and fixes code; powers coding agents and code-as-action.','Breaks: buggy scripts, failing tests'],['Multimodality','Takes images, PDFs, screenshots or audio as input.','Breaks: cannot read scans or UIs']];return `<div class="grid">${C.map(c=>`<div class="box"><h3>${c[0]}</h3><span>${c[1]}</span><small>${c[2]}</small></div>`).join('')}</div>`},n:'Ask for a quick show of hands: which capability has bitten you most in a project? Then go straight into the next three challenges.'},
+{t:'q',id:'q7',sec:3,k:'Pick your fighter',q:'Your agent processes invoices that arrive as scanned images. Which capability is non-negotiable?',o:['Strong coding','Vision (image) input','A 1-million-token context','A reasoning mode'],a:1,w:'No vision, no invoice. Either choose a multimodal model or put an OCR tool in front of a text-only model, which adds another step that can fail.'},
+{t:'q',id:'q8',sec:3,k:'Spot the bug',pts:20,q:'You downloaded “Llama-3.1-8B” and it rambles and continues your prompt instead of answering. Why?',o:['The GPU is overheating','You loaded the Base model, not the Instruct model','The context window is too small','You need a bigger model'],a:1,w:'Base models are raw next-token predictors: they continue text. Instruct (chat) variants are tuned to follow instructions, use chat templates and emit tool calls. For agents, pick Instruct.'},
+{t:'q',id:'q9',sec:3,k:'Spot the bug',pts:20,q:'Your pipeline crashes about once every 20 calls with “JSONDecodeError”. Best fix?',o:['Ask more politely in the prompt','Use structured output / JSON-schema mode, then validate and retry','Raise the temperature','Switch to a longer context model'],a:1,w:'Prompts alone give you “usually JSON”. Structured-output or constrained-decoding modes give you schema-valid JSON; add validation (for example Pydantic) and a retry for anything that still slips through.'},
+{t:'q',id:'q10',sec:3,k:'True or bluff',q:'“A bigger context window is a free lunch: just stuff everything in.”',o:['True','Bluff'],a:1,w:'Bluff. You pay for and wait for every input token, and models can miss details buried in the middle of very long inputs. Curate context: retrieve what is relevant, summarise old history, trim tool output.'},
+{t:'q',id:'q11',sec:3,k:'Quick pick',q:'Which task best justifies a reasoning (“thinking”) model’s extra latency and cost?',o:['Tagging an email as spam or not spam','Planning a multi-step trip across several tools with tricky constraints','Saying hello to a user','Translating a single word'],a:1,w:'Use reasoning where mistakes are costly and the path is multi-step. For simple, high-volume steps a small, fast model is cheaper and quicker.'},
+
+/* ---------- section 4 ---------- */
+{t:'sec',sec:4,hook:'How do you squeeze a 140 GB brain into a 24 GB GPU?'},
+{t:'w',w:'ladder',sec:4,h:'Quantisation: store each weight with fewer bits',n:'Left: bytes per weight at each precision. Right: drag bits down and watch the smooth curve turn into stairs: fewer levels means more rounding error. That rounding error is the quality cost.'},
+{t:'q',id:'q12',sec:4,k:'Estimate',q:'A 7B-parameter model at FP16 (2 bytes per weight). Roughly how much memory do the weights need?',o:['3.5 GB','7 GB','14 GB','28 GB'],a:2,w:'7 billion × 2 bytes = 14 GB, before runtime overhead and the KV cache. The magic formula: memory ≈ parameters × bits ÷ 8.'},
+{t:'q',id:'q13',sec:4,k:'Estimate',q:'The same 7B model quantised to 4-bit. Roughly?',o:['About 3.5 GB','About 7 GB','About 14 GB','About 1 GB'],a:0,w:'7B × 4 bits ÷ 8 = 3.5 GB, so it now fits on a laptop GPU, with a little extra for runtime and context.'},
+{t:'w',w:'vram',sec:4,h:'Will it fit? The GPU memory calculator',n:'Let teams shout predictions before you move the sliders. Try 70B at FP16 (no single GPU), then 70B at 4-bit (fits one 80 GB card). Mention: long contexts and many parallel users grow the KV cache well beyond the 20% shown.'},
+{t:'q',id:'q14',sec:4,k:'Estimate',q:'Can you run a 70B model at FP16 on a single 80 GB GPU?',o:['Yes, easily','Yes, with room to spare for context','No: the weights alone need about 140 GB','Exactly fits'],a:2,w:'70B × 2 bytes ≈ 140 GB. Options: split across two or more GPUs, or quantise to 4-bit (≈35 GB of weights), which fits one 80 GB card with room for the KV cache.'},
+{t:'teach',sec:4,h:'Memory down, speed often up, quality down a little, until it drops a lot',v:()=>`<div class="steps">
+<div class="step"><small>16-bit (FP16 / BF16)</small><b>The baseline</b><span>How most models are released and served.</span></div>
+<div class="step"><small>8-bit</small><b>Nearly lossless</b><span>Half the memory; quality loss is usually hard to notice.</span></div>
+<div class="step"><small>4-bit</small><b>The sweet spot</b><span>A quarter of the memory; small quality drop. The default for local use.</span></div>
+<div class="step"><small>3-bit and below</small><b>Danger zone</b><span>Reasoning, instruction following and exact JSON degrade, small models worst.</span></div></div>
+<div class="grid"><div class="box fill"><h3>GGUF</h3><span>File format for llama.cpp and Ollama; runs on CPU and GPU.</span></div><div class="box fill"><h3>GPTQ &amp; AWQ</h3><span>Post-training quantisation methods for fast GPU serving.</span></div><div class="box fill"><h3>bitsandbytes</h3><span>Load in 8 or 4-bit straight from Hugging Face Transformers.</span></div></div>
+<p class="note">Rough guidance; always measure on your own task.</p>`,n:'Speed: smaller weights mean less memory traffic, so decoding often gets faster, but it depends on the kernels and hardware. Point out that the agent-critical skills (JSON, tool calls) are often first to suffer.'},
+{t:'q',id:'q15',sec:4,k:'True or bluff',q:'“Quantisation retrains the model to make it smaller.”',o:['True','Bluff'],a:1,w:'Bluff, mostly. Post-training quantisation (GPTQ, AWQ, GGUF) maps existing weights to fewer bits, with no retraining. The exception is quantisation-aware training, where the model learns to tolerate low precision.'},
+{t:'q',id:'q16',sec:4,k:'Spot the bug',pts:20,q:'You moved your agent from a 4-bit to a 2-bit build to save memory. Now tool calls often have broken JSON. What happened?',o:['The tokenizer changed','Aggressive quantisation degraded precise formatting and instruction following','The API key expired','The context window doubled'],a:1,w:'At 2–3 bits, rounding error is large enough to damage precise skills first. Go back to 4-bit, choose a smaller model at higher precision, or add structured output plus validation.'},
+{t:'demo',sec:4,h:'Live demo: same model, three precisions',code:`# 8-bit, default 4-bit, and 2-bit builds of the same model
+ollama run llama3.1:8b-instruct-q8_0
+ollama run llama3.1:8b            # default tag is a 4-bit (Q4_K_M) build
+ollama run llama3.1:8b-instruct-q2_K
+
+# Paste the same prompt into each:
+Return ONLY valid JSON with keys "city", "date" and "budget_inr"
+for: "Plan a weekend in Goa on 14 March under 20k rupees."
+
+# Compare: file size (ollama list), speed, and whether the JSON is valid.`,n:'Optional, about 5 minutes. If no laptop is set up, ask teams to predict which build breaks first and why. Prediction worth 10 points.'},
+
+/* ---------- section 5 ---------- */
+{t:'sec',sec:5,hook:'There is no best model. There is only the best model for this job.'},
+{t:'teach',sec:5,h:'Seven questions before you pick a model',v:()=>{const Q=[['Capability','Can it actually do this task: reasoning, tools, JSON, vision, code?'],['Cost','What does one completed task cost at your real volume?'],['Latency','How fast must the first token and the full answer arrive?'],['Context','How much must it read at once, and how much history?'],['Deployment','API, private cloud, on-prem, or offline on a device?'],['Data governance','Where may this data go? What do compliance and contracts allow?'],['Hardware','What GPUs or memory do you actually have?']];return `<div class="grid">${Q.map((q,i)=>`<div class="box${i==0?' ink':''}"><h3>${q[0]}</h3><span>${q[1]}</span></div>`).join('')}</div>`},n:'Capability is a filter, not a score: if a model fails it, nothing else matters. The other six are trade-offs.'},
+{t:'w',w:'pick',sec:5,h:'The model picker: set priorities, see the winner',n:'Click each scenario preset and ask the room to predict the winner before it updates. Then let a team set the sliders for their own project. Remind them this is a simplified teaching model, not a benchmark.'},
+{t:'q',id:'q17',sec:5,k:'Pick your fighter',q:'A support bot handles 1 million chats a day; most are simple FAQs. Best design?',o:['The biggest frontier reasoning model for every message','A small, fast model for most chats, escalating hard cases to a bigger model','No model: just keyword search','A vision model'],a:1,w:'This is the router pattern. Paying frontier prices for “What are your opening hours?” a million times a day is wasteful; route the easy 90% to a small model and save the big brain for hard cases.'},
+{t:'q',id:'q18',sec:5,k:'Pick your fighter',q:'A voice agent must start speaking within about a second. What do you prioritise?',o:['The largest context window','Low latency: a smaller, fast model with streaming','Maximum reasoning depth','4-bit quantisation of a 405B model'],a:1,w:'Voice is latency-bound: time to first token dominates the experience. Use a fast model, stream tokens, keep prompts short, and hand only the hard steps to slower models in the background.'},
+{t:'q',id:'q19',sec:5,k:'Pick your fighter',q:'A hospital: patient data cannot leave the building, and you have one 24 GB GPU. Best choice?',o:['A 70B model at FP16 on that GPU','A proprietary API on default settings','A quantised 8–14B open-weight instruct model, self-hosted','Skip AI entirely'],a:2,w:'Governance rules out sending data out; hardware rules out 70B at FP16 (≈140 GB). An 8B model at 4-bit needs about 5 GB, and a 14B at 4-bit about 8–9 GB, leaving room for context.'},
+{t:'q',id:'q20',sec:5,k:'Spot the bug',pts:20,q:'Your team picked the model at the top of a public leaderboard. In production it breaks your tool-call JSON 8% of the time. The real mistake?',o:['Picking a model at all','Not testing on your own tasks before choosing','Using JSON','Not using a bigger GPU'],a:1,w:'Leaderboards measure someone else’s tasks. Build a small eval set of 20–50 real examples from your agent, and measure tool-call accuracy, JSON validity, latency and cost per task for every candidate.'},
+{t:'teach',sec:5,h:'Mix models: a small one triages, a big one thinks',v:()=>`<div class="steps">
+<div class="step"><small>Step 1</small><b>Request arrives</b><span>“Change my flight to Friday and find a hotel near the venue.”</span></div>
+<div class="step"><small>Step 2</small><b>Small model routes</b><span>Classifies intent and difficulty in milliseconds, for pennies.</span></div>
+<div class="step"><small>Step 3</small><b>Easy → small, hard → frontier</b><span>FAQ answers stay small; multi-tool planning goes to the big model.</span></div>
+<div class="step"><small>Step 4</small><b>Measure and adjust</b><span>Track success, latency and cost per task; move the routing line as models improve.</span></div></div>`,n:'This is how most production agents end up: not one model, but a team of models. Tie back to the warm-up vote: “it depends” now has a design.'},
+{t:'disc',sec:5,mins:5,h:'Team challenge: defend your pick',p:'Each team takes one scenario and pitches a model choice in 30 seconds, naming three of the seven questions.',s:['Team 1: insurance agent that reads photos of car damage','Team 2: internal HR policy assistant with strict confidentiality','Team 3: real-time multilingual voice concierge for a hotel','Team 4: agent that triages GitHub issues and opens pull requests'],n:'3 minutes to prepare, 30 seconds per pitch. 20 points for the best pitch, judged by the room. Good answers: 1 vision + API or private cloud; 2 self-hosted open-weight; 3 small fast model + streaming; 4 frontier coding model with strong tool calling.'},
+
+/* ---------- section 6 ---------- */
+{t:'sec',sec:6,hook:'Lightning round: ten seconds per statement. True or bluff?'},
+{t:'w',w:'lightning',sec:6,h:'Lightning round',n:'Read each statement aloud, start the 10-second timer, take answers from the fastest team, then click to reveal. 5 points each.'},
+{t:'teach',sec:6,h:'Six things to remember',v:()=>`<ol class="big3">
+<li><b>The model decides; your runtime acts.</b> Swapping the model changes the whole agent.</li>
+<li><b>Open-weight buys control; APIs buy convenience and the frontier.</b> Read the licence either way.</li>
+<li><b>Families come in sizes and variants.</b> Use Instruct, and the smallest model that passes.</li>
+<li><b>Agents lean on six capabilities:</b> reasoning, tool calling, structured output, context, coding, multimodality.</li>
+<li><b>Memory ≈ parameters × bits ÷ 8.</b> 4-bit is the usual sweet spot; test the quality.</li>
+<li><b>Pick with seven questions and your own evals,</b> and mix models with a router.</li></ol>`,n:'Go back to the warm-up vote for 30 seconds: did anyone change their answer? Why?'},
+{t:'final',sec:6,n:'Announce the winners, then open the floor for questions. Ask for the exit ticket answer in the chat or on a sticky note.'}
+];
+
+const TEAMS=['The Tokenizers','Prompt Pirates','Context Crew','Quant Squad'];
+let S={i:0,teams:TEAMS.map(n=>({n,s:0})),q:{},votes:{},cls:{},clsChk:false,dec:[],loop:0,lt:{}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const deck=$('deck');
+
+/* ---------- widgets ---------- */
+const LOOP=[
+ {n:0,t:'User asks',m:'“What’s the weather in Pune? Do I need an umbrella?”'},
+ {n:1,t:'Model reasons',m:'“I need live weather data. I can’t know it from training, so I’ll use the get_weather tool.”'},
+ {n:1,t:'Model emits a tool call: it is just text',c:'{"tool": "get_weather", "arguments": {"city": "Pune"}}'},
+ {n:2,t:'Your runtime executes it',m:'Your code parses the call, validates the arguments and calls the real weather API. The model never touches the network.'},
+ {n:3,t:'The tool returns an observation',c:'{"temp_c": 27, "rain_probability": 0.8}'},
+ {n:1,t:'Model decides it is done',m:'“Yes, there is an 80% chance of rain in Pune today. Carry an umbrella.”'}];
+const NODES=[['User','asks'],['Model','decides'],['Runtime','executes'],['Tool','does the work']];
+const CLS=[['Llama','Meta','open'],['Gemma','Google','open'],['Gemini','Google','closed'],['Qwen','Alibaba','open'],['DeepSeek-R1','DeepSeek','open'],['Claude','Anthropic','closed'],['GPT models in ChatGPT','OpenAI','closed'],['gpt-oss','OpenAI','open'],['Mistral','Mistral AI','both']];
+const CLAB={'':'Tap to sort',open:'Open-weight',closed:'API only',both:'Both'};
+const DEC=[['Llama','Family: Meta’s Llama models.'],['-3.1','Generation: version 3.1 of the recipe (longer context and better tool use than 3).'],['-8B','Size: 8 billion parameters. About 16 GB at FP16, about 5 GB at 4-bit.'],['-Instruct','Variant: tuned to follow instructions and chat. The alternative, Base, just continues text.'],['-Q4_K_M','Quantisation: 4-bit, llama.cpp “K-quant”, medium quality setting.'],['.gguf','File format: used by llama.cpp and Ollama, runs on CPU and GPU.']];
+const SIZES=[1,3,7,8,14,32,70,120,405];
+const PREC=[['FP32',32],['FP16 / BF16',16],['INT8',8],['4-bit',4]];
+const GPUS=[['Laptop GPU',8],['Gaming GPU',24],['Data-centre GPU',80]];
+const CRIT=['Hard reasoning and coding','Low cost at high volume','Low latency','Very long context','Full deployment control or offline','Strict data governance','Limited hardware budget'];
+const ARCH=[['Frontier API model',[3,0,1,3,0,1,3]],['Small, fast API model',[1,3,3,2,0,1,3]],['Self-hosted open-weight (full precision)',[2,2,2,2,3,3,0]],['Quantised local open-weight',[1,3,2,1,3,3,2]]];
+const PRE=[['Hospital records assistant',[1,1,1,1,3,3,3]],['Voice support agent',[1,3,3,0,0,1,1]],['Coding agent',[3,0,1,3,0,1,1]],['Contract analyst',[2,0,0,3,0,2,1]],['Offline field app',[1,2,2,0,3,2,3]]];
+const LT=[['Open-weight means open-source.',0,'Bluff. You get the weights; data and training code usually stay private, and licences vary.'],['4-bit weights take about a quarter of the memory of 16-bit weights.',1,'True. 4 ÷ 16 = ¼, before runtime overhead.'],['With tool calling, the model executes the tool itself.',0,'Bluff. It writes the call; your runtime runs it.'],['Errors compound across the steps of an agent.',1,'True. 95% per step over 10 steps is about 60% end to end.'],['The top of a public leaderboard is the safe pick for any agent.',0,'Bluff. Benchmarks are not your task: run your own evals.'],['A bigger context window costs nothing extra.',0,'Bluff. You pay for, and wait for, every token you send.'],['A small model can be the right brain for parts of an agent.',1,'True. Routing, classification and extraction love small, fast models.'],['Instruct variants are usually what you want for agents.',1,'True. They are tuned to follow instructions and emit tool calls.']];
+
+const W={
+ loop(){const k=S.loop,st=LOOP[k];return `<div class="nodes">${NODES.map((n,j)=>`<div class="node ${st.n==j?'on':''}">${n[0]}<small>${n[1]}</small></div>`).join('')}</div>
+ <div class="stepbox"><div class="dots">${LOOP.map((_,j)=>`<span class="${j<=k?'on':''}"></span>`).join('')}</div><h3>Step ${k+1} of ${LOOP.length}: ${st.t}</h3>${st.c?`<pre>${esc(st.c)}</pre>`:`<p class="lede">${st.m}</p>`}</div>
+ <div class="row"><button class="btn alt" data-act="loop" data-v="-1" ${k?'':'disabled'}>Back</button><button class="btn" data-act="loop" data-v="1">${k==LOOP.length-1?'Run it again':'Next step'}</button></div>`},
+ compound(){return `<div class="grid"><div class="box"><label class="sl" for="cp">Success rate per step: <span id="cpv"></span></label><input type="range" id="cp" min="80" max="99.9" step="0.1" value="95"><label class="sl" for="cn">Steps in the task: <span id="cnv"></span></label><input type="range" id="cn" min="1" max="30" step="1" value="10"></div>
+ <div class="box ink"><small>Chance the whole task succeeds</small><div class="big" id="cout"></div><div class="meter"><span id="cbar"></span></div><small id="cmsg"></small></div></div>
+ <p class="lede">A chatbot answers once. An agent multiplies every chance of failure across its steps.</p>`},
+ classify(){const ok=CLS.filter(c=>S.cls[c[0]]==c[2]).length;return `<div class="cards">${CLS.map(c=>{const v=S.cls[c[0]]||'';const r=S.clsChk?(v==c[2]?' right':' wrong'):'';return `<button class="ccard ${v}${r}" data-act="cls" data-v="${esc(c[0])}"><b>${c[0]}</b><small>by ${c[1]}</small><em>${CLAB[v]}</em>${S.clsChk&&v!=c[2]?`<small>Answer: ${CLAB[c[2]]}</small>`:''}</button>`}).join('')}</div>
+ <div class="row"><button class="btn" data-act="clschk">${S.clsChk?'Hide answers':'Check answers'}</button><button class="btn alt" data-act="clsreset">Reset</button>${S.clsChk?`<span class="chip s">${ok} of ${CLS.length} right</span>`:''}</div>
+ ${S.clsChk?'<p class="note">Trick cards: Google and OpenAI ship both kinds under different names; Mistral offers open models and API-only ones.</p>':''}`},
+ decode(){const on=S.dec[S.dec.length-1];return `<div class="fname">${DEC.map((d,j)=>`<button data-act="dec" data-v="${j}" class="${j===on?'on':S.dec.includes(j)?'seen':''}">${d[0]}</button>`).join('')}</div>
+ <div class="stepbox">${on==null?'<p class="lede">Click each piece of the name. Teams guess first!</p>':`<h3>${DEC[on][0].replace(/^[-.]/,'')}</h3><p class="lede">${DEC[on][1]}</p>`}<p class="note">${S.dec.length} of ${DEC.length} pieces decoded</p></div>`},
+ ladder(){return `<div class="grid"><div class="box"><h3>Bytes per weight</h3>${PREC.map(p=>`<small>${p[0]} · ${p[1]/8} byte${p[1]==8?'':'s'}</small><div class="meter"><span style="width:${p[1]/32*100}%"></span></div>`).join('')}</div>
+ <div class="box"><h3>Fewer bits, fewer levels</h3><svg id="qsvg" viewBox="0 0 600 220" preserveAspectRatio="none" style="width:100%;height:180px" aria-label="Smooth curve and its quantised staircase"><path id="qs" fill="none" stroke="#d3dbff" stroke-width="6"/><path id="qq" fill="none" stroke="#1f3bd6" stroke-width="4"/></svg>
+ <label class="sl" for="qb">Bits per weight: <span id="qbv"></span></label><input type="range" id="qb" min="1" max="8" step="1" value="3"><small id="qmsg"></small></div></div>
+ <p class="lede">Memory ≈ parameters × bits ÷ 8. Halve the bits, halve the memory, and accept a bit more rounding error.</p>`},
+ vram(){return `<div class="grid"><div class="box"><label class="sl" for="vp">Model size: <span id="vpv"></span></label><input type="range" id="vp" min="0" max="${SIZES.length-1}" step="1" value="6"><label class="sl" for="vb">Precision</label><select id="vb">${PREC.map((p,j)=>`<option value="${j}" ${j==1?'selected':''}>${p[0]}</option>`).join('')}</select></div>
+ <div class="box ink"><small>Weights</small><div class="big" id="vout"></div><small id="vtot"></small></div></div>
+ <div class="box">${GPUS.map((g,j)=>`<div class="mrow"><span>${g[0]} (${g[1]} GB)</span><div class="meter"><span id="vg${j}"></span></div><b id="vt${j}"></b></div>`).join('')}</div>
+ <p class="note">Rule of thumb: weights plus about 20% for the runtime and a short-context KV cache. Long contexts and many users need much more.</p>`},
+ pick(){return `<div class="row">${PRE.map((p,j)=>`<button class="btn alt" data-act="pre" data-v="${j}">${p[0]}</button>`).join('')}</div>
+ <div class="grid"><div class="box">${CRIT.map((c,j)=>`<label class="sl" for="pk${j}">${c}: <span id="pkv${j}"></span></label><input type="range" id="pk${j}" min="0" max="3" step="1" value="${PRE[0][1][j]}">`).join('')}</div>
+ <div class="box"><h3>Best fit for these priorities</h3><div id="pout" class="lb"></div><p class="note">Simplified teaching model, not a benchmark. Real answers often mix two of these with a router.</p></div></div>`},
+ lightning(){return `<div class="lt">${LT.map((l,j)=>{const r=S.lt[j];return `<div class="it ${r?(l[1]?'t':'f'):''}"><b>${j+1}. ${l[0]}</b><button class="btn ${r?'alt':''}" data-act="lt" data-v="${j}">${r?'Hide':'Reveal'}</button>${r?`<p class="ans">${l[2]}</p>`:''}</div>`}).join('')}</div>
+ <div class="award">Award 5 points to: ${S.teams.map((t,k)=>`<button data-act="award" data-k="${k}" data-v="5" style="border:2px solid var(--ink)">${esc(t.n)}</button>`).join('')}</div>`}
+};
+
+const upd={
+ compound(){const p=+$('cp').value/100,n=+$('cn').value,v=p**n;$('cpv').textContent=(p*100).toFixed(1)+'%';$('cnv').textContent=n;$('cout').textContent=(v*100).toFixed(0)+'%';const b=$('cbar');b.style.width=(v*100)+'%';b.className=v<.7?'warn':'';$('cmsg').textContent=v<.5?'More likely to fail than succeed.':v<.8?'Roughly '+Math.round((1-v)*10)+' in 10 tasks fail.':'Production-worthy territory.'},
+ ladder(){const b=+$('qb').value,L=2**b,N=240;let s='',q='',err=0;for(let k=0;k<=N;k++){const x=k/N*600,y=Math.sin(k/N*Math.PI*2)*0.9;const yq=Math.round((y+1)/2*(L-1))/(L-1)*2-1;err+=Math.abs(y-yq);s+=(k?'L':'M')+x.toFixed(1)+' '+(110-y*95).toFixed(1);q+=(k?'L':'M')+x.toFixed(1)+' '+(110-yq*95).toFixed(1)}$('qs').setAttribute('d',s);$('qq').setAttribute('d',q);$('qbv').textContent=b+' bits = '+L+' levels';$('qmsg').textContent='Average rounding error: '+(err/(N+1)).toFixed(3)+' (pale line is the original)'},
+ vram(){const p=SIZES[+$('vp').value],pr=PREC[+$('vb').value],w=p*pr[1]/8,t=w*1.2;$('vpv').textContent=p+'B parameters';$('vout').textContent=(w<10?w.toFixed(1):Math.round(w))+' GB';$('vtot').textContent='About '+Math.round(t)+' GB with runtime overhead';GPUS.forEach((g,j)=>{const e=$('vg'+j);e.style.width=Math.min(100,t/g[1]*100)+'%';e.className=t>g[1]?'warn':'';$('vt'+j).textContent=t<=g[1]?'Fits':'Needs '+Math.ceil(t/g[1])+' GPUs'})},
+ pick(){const w=CRIT.map((_,j)=>+$('pk'+j).value);CRIT.forEach((_,j)=>$('pkv'+j).textContent=['ignore','nice to have','important','critical'][w[j]]);const r=ARCH.map(a=>[a[0],a[1].reduce((s,v,j)=>s+v*w[j],0)]).sort((a,b)=>b[1]-a[1]);const m=r[0][1]||1;$('pout').innerHTML=r.map(x=>`<div class="r"><span>${x[0]}</span><div class="meter"><span style="width:${x[1]/m*100}%"></span></div><b>${x[1]}</b></div>`).join('')}
+};
+
+/* ---------- slide renderers ---------- */
+const chip=s=>`<div class="chips"><span class="chip ${s.k=='Spot the bug'?'p':s.k=='True or bluff'?'s':''}">${s.k}</span><span class="chip d">${s.pts||10} points</span></div>`;
+function awards(p){return `<div class="award">Give ${p} points to: ${S.teams.map((t,k)=>`<button data-act="award" data-k="${k}" data-v="${p}">${esc(t.n)}</button>`).join('')}</div>`}
+function body(s){
+ const sec=SEC[s.sec];
+ if(s.t=='title')return `<div class="hero"><div style="display:grid;gap:18px"><p class="kick">Teaching session · 2 hours · 6 sections</p><h1>Model landscape for agentic AI</h1><p class="lede">Every agent needs a brain. Today you learn to pick the right one: open or API, big or small, full precision or 4-bit.</p><div class="chips"><span class="chip">Live demos</span><span class="chip s">True or bluff</span><span class="chip p">Spot the bug: double points</span><span class="chip">Team debates</span></div><div class="box fill"><h3>How to play</h3><span>Four teams. Answer quiz slides for points; debugging challenges score double; the best arguments earn bonuses. Rename your team with the Teams button.</span></div></div>${HERO}</div>`;
+ if(s.t=='sec'){const n=s.sec;return `<div class="secwrap"><div style="display:grid;gap:16px"><p class="kick">Section ${n} of 6 · about ${sec.m} minutes</p><h1>${sec.n}</h1><p class="lede"><b>By the end:</b> ${sec.g}</p></div><div class="hook"><small>Warm-up question for the room</small>${s.hook}</div></div>`}
+ if(s.t=='teach')return `<p class="kick">${sec.n}</p><h2>${s.h}</h2>${s.v()}`;
+ if(s.t=='w')return `<p class="kick">${sec.n} · try it</p><h2>${s.h}</h2>${W[s.w]()}`;
+ if(s.t=='demo')return `<p class="kick">${sec.n} · optional demo</p><h2>${s.h}</h2><div class="row"><button class="btn alt" data-act="copy">Copy commands</button></div><pre>${esc(s.code)}</pre>`;
+ if(s.t=='disc')return `<p class="kick">${sec.n} · ${s.mins}-minute activity</p><h2>${s.h}</h2><p class="lede" style="font-size:clamp(20px,2.4vw,28px);font-weight:700">${s.p}</p><div class="grid">${s.s.map(x=>`<div class="box" style="background:#fff">${x}</div>`).join('')}</div><div class="row"><button class="btn" data-act="timer" data-v="${s.mins*60}">Start ${s.mins}-minute timer</button></div>${awards(s.mins>=5?20:s.mins>=4?15:10)}`;
+ if(s.t=='poll'){const v=S.votes[s.id]||s.o.map(()=>0),tot=v.reduce((a,b)=>a+b,0)||1;return `<p class="kick">Warm-up poll</p><h2>${s.h}</h2><div class="grid">${s.o.map((o,j)=>`<div class="vote"><b>${o}</b><div class="ctl"><button data-act="vote" data-k="${j}" data-v="-1" aria-label="Remove a vote">−</button><span>${v[j]}</span><button data-act="vote" data-k="${j}" data-v="1" aria-label="Add a vote">+</button></div><div class="bar"><span style="width:${v[j]/tot*100}%"></span></div></div>`).join('')}</div><div class="box ink"><span>${s.after}</span></div>`}
+ if(s.t=='q'){const st=S.q[s.id]||{},tf=s.o.length==2;return `<p class="kick">${sec.n}</p>${chip(s)}<h2>${s.q}</h2><div class="opts">${s.o.map((o,j)=>{let c='';if(st.r)c=j==s.a?'ok':j==st.p?'bad':'dim';else if(j===st.p)c='sel';return `<button class="opt ${c}" data-act="pick" data-v="${j}"><i>${tf?(j?'B':'T'):'ABCD'[j]}</i><span>${o}</span></button>`}).join('')}</div>${st.r?`<div class="why"><b>${st.p==null?'The answer':st.p==s.a?'Correct!':'Not quite. Let’s debug that.'}</b><p>${s.w}</p>${awards(s.pts||10)}</div>`:`<div class="row"><button class="btn" data-act="rev">Reveal answer</button><span class="note">Tap the room’s answer first, or reveal straight away.</span></div>`}`}
+ if(s.t=='final'){const t=[...S.teams].sort((a,b)=>b.s-a.s),m=Math.max(1,...t.map(x=>x.s));return `<p class="kick">Conclusion & Q&A</p><h1>${t[0].s?esc(t[0].n)+' take the crown':'Final scoreboard'}</h1><div class="lb">${t.map(x=>`<div class="r"><span>${esc(x.n)}</span><div class="meter"><span style="width:${x.s/m*100}%"></span></div><b>${x.s}</b></div>`).join('')}</div><div class="grid"><div class="box ink"><h3>Exit ticket</h3><span>In one sentence: which model would you pick for your own agent, and which two of the seven questions decided it?</span></div><div class="box fill"><h3>Open floor</h3><span>What is still fuzzy? Ask anything about models, licences, quantisation or selection.</span></div></div>`}
+ return '';
+}
+const cls=s=>'card'+(s.t=='sec'?' sec':s.t=='disc'?' disc':'');
+function draw(j){const s=D[j],el=deck.children[j];el.innerHTML=`<div class="${cls(s)}">${body(s)}</div>`;if(s.t=='w'&&upd[s.w])upd[s.w]()}
+function drawAll(){deck.innerHTML=D.map((s,j)=>`<section class="slide" data-j="${j}" aria-label="Slide ${j+1}"></section>`).join('');D.forEach((_,j)=>draw(j))}
+
+/* ---------- chrome ---------- */
+const tot=SEC.reduce((a,s)=>a+s.m,0);
+function chrome(){
+ const s=D[S.i];
+ $('prog').innerHTML=SEC.map((x,j)=>`<span style="flex:${x.m}" class="${j<s.sec?'past':j==s.sec?'now':''}" title="${x.n}, ${x.m} min"></span>`).join('');
+ $('teams').innerHTML=S.teams.map(t=>`<button class="pill" data-act="drawer">${esc(t.n)}<b>${t.s}</b></button>`).join('');
+ $('count').textContent=(S.i+1)+' / '+D.length;
+ $('where').textContent=SEC[s.sec].n+' · '+SEC[s.sec].m+' of '+tot+' min';
+ const n=$('notes');n.innerHTML=s.n?`<b>Trainer notes.</b> ${s.n}`:'<b>Trainer notes.</b> No notes for this slide.';
+}
+function drawer(){$('drawer').innerHTML=`<h3>Teams and scores</h3>${S.teams.map((t,k)=>`<div class="tr"><input id="tn${k}" value="${esc(t.n)}" aria-label="Team ${k+1} name" data-k="${k}"><button data-act="sc" data-k="${k}" data-v="-5" aria-label="Minus 5">−</button><b>${t.s}</b><button data-act="sc" data-k="${k}" data-v="5" aria-label="Plus 5">+</button></div>`).join('')}<div class="row"><button class="btn alt" data-act="addt" ${S.teams.length>5?'disabled':''}>Add team</button><button class="btn alt" data-act="delt" ${S.teams.length<3?'disabled':''}>Remove last</button><button class="btn" data-act="zero" id="zero">Reset scores</button></div>`}
+let tt;function toast(m){const e=$('toast');e.textContent=m;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,1600)}
+function refreshScores(){chrome();D.forEach((s,j)=>{if(s.t=='final'||((s.t=='q'||s.t=='disc'||s.w=='lightning')))draw(j)});if(!$('drawer').hidden)drawer()}
+
+/* ---------- timer ---------- */
+const T={left:30,run:false,id:0};
+function tShow(){const m=Math.floor(T.left/60),s=T.left%60;$('tLeft').textContent=m+':'+String(s).padStart(2,'0');$('tGo').textContent=T.run?'Pause':'Start';$('timer').classList.toggle('up',T.left==0)}
+function tSet(sec){clearInterval(T.id);T.run=false;T.left=sec;tShow()}
+function tDefault(){const s=D[S.i];return s.t=='q'?30:s.t=='disc'?s.mins*60:s.w=='lightning'?10:s.t=='poll'?60:60}
+function tToggle(){if(T.run){clearInterval(T.id);T.run=false}else{if(T.left==0)T.left=tDefault();T.run=true;T.id=setInterval(()=>{T.left--;if(T.left<=0){T.left=0;clearInterval(T.id);T.run=false;toast('Time!')}tShow()},1000)}tShow()}
+
+/* ---------- navigation ---------- */
+function go(j,smooth=true){j=Math.max(0,Math.min(D.length-1,j));deck.scrollTo({left:j*deck.clientWidth,behavior:smooth?'smooth':'auto'});setI(j)}
+function setI(j){if(j===S.i&&$('count').textContent.startsWith((j+1)+' '))return;S.i=j;chrome();if(!T.run)tSet(tDefault())}
+let sc;deck.addEventListener('scroll',()=>{clearTimeout(sc);sc=setTimeout(()=>{const j=Math.round(deck.scrollLeft/deck.clientWidth);if(j!==S.i)setI(j)},80)});
+const ro=new ResizeObserver(()=>deck.scrollTo({left:S.i*deck.clientWidth}));ro.observe(deck);
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;
+ const a=b.dataset.act,v=b.dataset.v,k=+b.dataset.k,sl=b.closest('.slide'),j=sl?+sl.dataset.j:-1,s=D[j];
+ if(a=='pick'){const st=S.q[s.id]||(S.q[s.id]={});if(!st.r){st.p=st.p===+v?null:+v;draw(j)}}
+ else if(a=='rev'){(S.q[s.id]||(S.q[s.id]={})).r=1;clearInterval(T.id);T.run=false;tShow();draw(j)}
+ else if(a=='award'||a=='sc'){S.teams[k].s=Math.max(0,S.teams[k].s+ +v);if(a=='award')toast('+'+v+' to '+S.teams[k].n);refreshScores()}
+ else if(a=='vote'){const arr=S.votes[s.id]||(S.votes[s.id]=s.o.map(()=>0));arr[k]=Math.max(0,arr[k]+ +v);draw(j)}
+ else if(a=='loop'){S.loop=(S.loop+ +v+LOOP.length)%LOOP.length;if(+v>0&&S.loop==0)S.loop=0;draw(j)}
+ else if(a=='cls'){const o=['','open','closed','both'];S.cls[v]=o[(o.indexOf(S.cls[v]||'')+1)%4];draw(j)}
+ else if(a=='clschk'){S.clsChk=!S.clsChk;draw(j)}
+ else if(a=='clsreset'){S.cls={};S.clsChk=false;draw(j)}
+ else if(a=='dec'){const n=+v;S.dec=S.dec.filter(x=>x!==n).concat(n);draw(j)}
+ else if(a=='lt'){S.lt[v]=!S.lt[v];draw(j)}
+ else if(a=='pre'){PRE[+v][1].forEach((x,i)=>$('pk'+i).value=x);upd.pick()}
+ else if(a=='timer'){tSet(+v);tToggle()}
+ else if(a=='copy'){navigator.clipboard?.writeText(s.code).then(()=>toast('Copied'),()=>toast('Copy blocked: select the text instead'))}
+ else if(a=='drawer'){$('drawer').hidden=false;drawer()}
+ else if(a=='addt'){S.teams.push({n:'Team '+(S.teams.length+1),s:0});refreshScores()}
+ else if(a=='delt'){S.teams.pop();refreshScores()}
+ else if(a=='zero'){if(b.dataset.sure){S.teams.forEach(t=>t.s=0);refreshScores()}else{b.dataset.sure=1;b.textContent='Click again to confirm'}}
+});
+document.addEventListener('input',e=>{const t=e.target;if(t.id&&/^tn\d/.test(t.id)){S.teams[+t.dataset.k].n=t.value||'Team';chrome();return}const sl=t.closest('.slide');if(sl){const s=D[+sl.dataset.j];if(s.t=='w'&&upd[s.w])upd[s.w]()}});
+document.addEventListener('change',e=>{if(/^tn\d/.test(e.target.id))refreshScores()});
+$('bPrev').onclick=()=>go(S.i-1);$('bNext').onclick=()=>go(S.i+1);
+$('bNotes').onclick=()=>$('notes').hidden=!$('notes').hidden;
+$('bScore').onclick=()=>{const d=$('drawer');d.hidden=!d.hidden;if(!d.hidden)drawer()};
+$('bFs').onclick=()=>{try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p&&p.catch&&p.catch(()=>toast('Full screen is not allowed here'))}catch(_){toast('Full screen is not allowed here')}};
+$('tGo').onclick=tToggle;$('tReset').onclick=()=>tSet(tDefault());
+document.addEventListener('keydown',e=>{
+ if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+ if(e.key=='ArrowRight'||e.key=='PageDown'){e.preventDefault();go(S.i+1)}
+ else if(e.key=='ArrowLeft'||e.key=='PageUp'){e.preventDefault();go(S.i-1)}
+ else if(e.key=='n'||e.key=='N')$('notes').hidden=!$('notes').hidden;
+ else if(e.key=='t'||e.key=='T')tToggle();
+ else if(e.key=='Escape'){$('drawer').hidden=true;$('notes').hidden=true}
+});
+addEventListener('claude:export',e=>e.detail.setRows('#deck',D.map((s,j)=>({Slide:j+1,Section:SEC[s.sec].n,Title:s.h||s.q||s.hook||(s.t=='title'?'Model landscape for agentic AI':'Final scoreboard'),Answer:s.t=='q'?s.o[s.a]:'',Explanation:s.w||'',Notes:s.n||''}))));
+
+function start(d){if(d&&d.teams)S=Object.assign(S,d);drawAll();chrome();tSet(tDefault());requestAnimationFrame(()=>go(S.i,false))}
+const h=window.claude?.hot;h?.snapshot?.(()=>S);
+h?.ready?h.ready(start):start(h?.data??{});
+}
+</script>
+</body>
+</html>
